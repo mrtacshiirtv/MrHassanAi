@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MrHassanAi - Text to Video Creator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e5e7eb;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            object-fit: contain;
+        }
+        .tagline {
+            color: #9ca3af;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+        .main-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 32px;
+            backdrop-filter: blur(10px);
+        }
+        .form-group {
+            margin-bottom: 24px;
+        }
+        .form-group label {
+            display: block;
+            color: #9ca3af;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #e5e7eb;
+            font-size: 16px;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+        .form-group textarea:focus,
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #e5e7eb;
+            font-size: 16px;
+        }
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .preview-section {
+            margin-top: 40px;
+            padding-top: 32px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+        .preview-section.active {
+            display: block;
+        }
+        .preview-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .preview-canvas,
+        .preview-video {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            display: block;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        .download-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+        .style-preview {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .style-item {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px;
+            text-align: center;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .style-item.active {
+            border-color: #667eea;
+        }
+        .style-cinematic { background: linear-gradient(135deg, #0f0c29, #302b63); }
+        .style-animated { background: linear-gradient(135deg, #ff6e7f, #bfe9ff); color: #1f2937; }
+        .style-realistic { background: linear-gradient(135deg, #4b79a1, #283e51); }
+        .style-cartoon { background: linear-gradient(135deg, #f7971e, #ffd200); color: #1f2937; }
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 12px;
+        }
+        .tab {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #9ca3af;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .image-upload-area {
+            border: 2px dashed rgba(102, 126, 234, 0.5);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+        }
+        .image-upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        .image-upload-area.has-image {
+            border-style: solid;
+            padding: 0;
+        }
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        .upload-text {
+            color: #9ca3af;
+            font-size: 16px;
+        }
+        #previewImage {
+            width: 100%;
+            border-radius: 14px;
+            display: none;
+        }
+        #previewImage.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <img src="logo.png" alt="MrHassanAi Logo" class="logo-icon">
+                MrHassanAi
+            </div>
+            <p class="tagline">Text to Video & Image to Video - Samey video ka kooban qoraalkaada ama sawirkaada!</p>
+        </div>
+
+        <div class="main-card">
+            <div class="tabs">
+                <div class="tab active" data-tab="text">📝 Qoraal si Video</div>
+                <div class="tab" data-tab="image">🖼️ Sawir si Video</div>
+            </div>
+
+            <div id="textTab" class="tab-content active">
+                <div class="form-group">
+                    <label for="prompt">Qoraalka Video-ga</label>
+                    <textarea id="prompt" placeholder="Tusaale: 'Ali waxaa u socda dugsada, laakiin basiigii ayaa ka tagay...'"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Dooro Style</label>
+                    <div class="style-preview">
+                        <div class="style-item style-cinematic active" data-style="cinematic">Cinematic</div>
+                        <div class="style-item style-animated" data-style="animated">Animated</div>
+                        <div class="style-item style-realistic" data-style="realistic">Realistic</div>
+                        <div class="style-item style-cartoon" data-style="cartoon">Cartoon</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="duration">Mudada (ilbiriqsi)</label>
+                        <select id="duration">
+                            <option value="3">3 ilbiriqsi</option>
+                            <option value="5">5 ilbiriqsi</option>
+                            <option value="8">8 ilbiriqsi</option>
+                            <option value="10">10 ilbiriqsi</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fps">Xawaaraha (FPS)</label>
+                        <select id="fps">
+                            <option value="24">24 FPS (Filim)</option>
+                            <option value="30" selected>30 FPS (Standard)</option>
+                            <option value="60">60 FPS (Smooth)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="generateBtn" class="generate-btn">🎬 Samey Video</button>
+            </div>
+
+            <div id="imageTab" class="tab-content">
+                <div id="imageUploadArea" class="image-upload-area">
+                    <div id="uploadPlaceholder">
+                        <div class="upload-icon">📷</div>
+                        <p class="upload-text">Raxa sawirka halkan ama guji si aad u soo daawado</p>
+                    </div>
+                    <img id="previewImage" alt="Sawirka La Soo Dhawaaqay">
+                </div>
+                <input type="file" id="imageInput" accept="image/*" style="display: none;">
+
+                <div class="form-group">
+                    <label for="imagePrompt">Daawo Xogta (Dhaqdhaqaaqa, waxyaabo ku dhisan...)</label>
+                    <textarea id="imagePrompt" placeholder="Tusaale: 'Gacmaheedu waxaa u dhaqaaqaya, waxay u socdaan dhaqdhaqaaqa...'"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="motionBucketId">Dhaqdhaqaaqa (Bucdheeda)</label>
+                        <select id="motionBucketId">
+                            <option value="127">Yar</option>
+                            <option value="150" selected>Dhexdhexaad</option>
+                            <option value="180">Weyne</option>
+                            <option value="200">Waaweyne</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="condAug">Nidaamka (Cond Aug)</label>
+                        <select id="condAug">
+                            <option value="0.02">Yar</option>
+                            <option value="0.05" selected>Dhexdhexaad</option>
+                            <option value="0.1">Weyne</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="generateImageBtn" class="generate-btn">🎬 Samey Video Sawirka</button>
+            </div>
+
+            <div id="previewSection" class="preview-section">
+                <h3 class="preview-title">
+                    <span>👁️</span> Video-ga La Sameeyay
+                </h3>
+                <div id="previewArea"></div>
+                <button id="downloadBtn" class="download-btn" style="display:none;">📥 Download Video (WebM)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedStyle = 'cinematic';
+        let videoUrl = null;
+        let mediaRecorder = null;
+        let videoChunks = [];
+        let selectedImageFile = null;
+
+        // Tab navigation
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                const tabId = this.dataset.tab;
+                document.getElementById(tabId + 'Tab').classList.add('active');
+            });
+        });
+
+        // Image upload handling
+        const imageUploadArea = document.getElementById('imageUploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const previewImage = document.getElementById('previewImage');
+        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+
+        imageUploadArea.addEventListener('click', () => imageInput.click());
+        imageUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            imageUploadArea.style.borderColor = '#667eea';
+        });
+        imageUploadArea.addEventListener('dragleave', () => {
+            imageUploadArea.style.borderColor = 'rgba(102, 126, 234, 0.5)';
+        });
+        imageUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleImageSelect(file);
+            }
+        });
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                handleImageSelect(e.target.files[0]);
+            }
+        });
+
+        function handleImageSelect(file) {
+            selectedImageFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewImage.classList.add('show');
+                uploadPlaceholder.style.display = 'none';
+                imageUploadArea.classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Style selection
+        document.querySelectorAll('.style-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.style-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                selectedStyle = this.dataset.style;
+            });
+        });
+
+        // Generate text to video
+        document.getElementById('generateBtn').addEventListener('click', generateVideo);
+
+        // Generate image to video
+        document.getElementById('generateImageBtn').addEventListener('click', generateImageToVideo);
+
+        function generateVideo() {
+            const prompt = document.getElementById('prompt').value.trim();
+            const btn = document.getElementById('generateBtn');
+
+            if (!prompt) {
+                alert('Fadlan qoraal ku qor!');
+                return;
+            }
+
+            const duration = parseInt(document.getElementById('duration').value);
+            const fps = parseInt(document.getElementById('fps').value);
+            createVideo(prompt, duration, fps, btn);
+        }
+
+        function generateImageToVideo() {
+            if (!selectedImageFile) {
+                alert('Fadlan sawir ka soo daawado!');
+                return;
+            }
+
+            const btn = document.getElementById('generateImageBtn');
+            const previewSection = document.getElementById('previewSection');
+            const previewArea = document.getElementById('previewArea');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const duration = parseInt(document.getElementById('duration').value);
+            const fps = parseInt(document.getElementById('fps').value);
+
+            previewSection.classList.add('active');
+            previewArea.innerHTML = '';
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1280;
+            canvas.height = 720;
+            canvas.className = 'preview-canvas';
+            previewArea.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+
+            const img = new Image();
+            img.onload = () => {
+                createImageVideo(ctx, canvas, img, duration, fps, btn, downloadBtn, previewArea);
+            };
+            img.src = URL.createObjectURL(selectedImageFile);
+        }
+
+        function createImageVideo(ctx, canvas, img, durationSeconds, fps, btn, downloadBtn, previewArea) {
+            let time = 0;
+            const startTime = Date.now();
+            const totalMs = durationSeconds * 1000;
+
+            videoChunks = [];
+            const stream = canvas.captureStream(fps);
+            mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+
+            mediaRecorder.ondataavailable = e => { if (e.data.size > 0) videoChunks.push(e.data); };
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(videoChunks, { type: 'video/webm' });
+                videoUrl = URL.createObjectURL(blob);
+
+                previewArea.innerHTML = '';
+                const video = document.createElement('video');
+                video.src = videoUrl;
+                video.controls = true;
+                video.className = 'preview-video';
+                previewArea.appendChild(video);
+
+                downloadBtn.style.display = 'block';
+                downloadBtn.onclick = () => {
+                    const a = document.createElement('a');
+                    a.href = videoUrl;
+                    a.download = 'image_to_video_MrHassanAi.webm';
+                    a.click();
+                };
+
+                btn.disabled = false;
+                btn.textContent = '🎬 Samey Video Sawirka';
+            };
+
+            mediaRecorder.start();
+
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / totalMs, 1);
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, '#0f0c29');
+                gradient.addColorStop(0.5 + Math.sin(time * 0.02) * 0.2, '#302b63');
+                gradient.addColorStop(1, '#24243e');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const imgRatio = img.width / img.height;
+                const canvasRatio = canvas.width / canvas.height;
+                let drawWidth, drawHeight, x, y;
+
+                if (imgRatio > canvasRatio) {
+                    drawWidth = canvas.width * 0.8;
+                    drawHeight = drawWidth / imgRatio;
+                } else {
+                    drawHeight = canvas.height * 0.8;
+                    drawWidth = drawHeight * imgRatio;
+                }
+
+                x = (canvas.width - drawWidth) / 2;
+                y = (canvas.height - drawHeight) / 2 + Math.sin(time * 0.03) * 10;
+
+                const zoom = 1 + Math.sin(time * 0.02) * 0.05;
+                ctx.save();
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.scale(zoom, zoom);
+                ctx.translate(-canvas.width / 2, -canvas.height / 2);
+
+                ctx.shadowColor = 'rgba(102, 126, 234, 0.5)';
+                ctx.shadowBlur = 30;
+                ctx.drawImage(img, x, y, drawWidth, drawHeight);
+
+                ctx.restore();
+
+                for (let i = 0; i < 30; i++) {
+                    const px = (Math.sin(time * 0.01 + i) * 100 + canvas.width / 2 + i * 30) % canvas.width;
+                    const py = (Math.cos(time * 0.015 + i * 0.5) * 100 + canvas.height / 2) % canvas.height;
+                    const size = Math.abs(Math.sin(time * 0.02 + i)) * 5 + 2;
+                    ctx.beginPath();
+                    ctx.arc(px, py, size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(102, 126, 234, ${0.5 + Math.sin(time * 0.03 + i) * 0.3})`;
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.fillRect(100, canvas.height - 60, canvas.width - 200, 12);
+                ctx.fillStyle = '#667eea';
+                ctx.fillRect(100, canvas.height - 60, (canvas.width - 200) * progress, 12);
+
+                time++;
+
+                if (elapsed < totalMs) {
+                    requestAnimationFrame(animate);
+                } else {
+                    mediaRecorder.stop();
+                }
+            }
+
+            btn.disabled = true;
+            btn.textContent = '🎬 Sameynta Video-ga...';
+            animate();
+        }
+
+        function createVideo(text, durationSeconds, fps, btn) {
+            const previewSection = document.getElementById('previewSection');
+            const previewArea = document.getElementById('previewArea');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            previewSection.classList.add('active');
+            previewArea.innerHTML = '';
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1280;
+            canvas.height = 720;
+            canvas.className = 'preview-canvas';
+            previewArea.appendChild(canvas);
+
+            const ctx = canvas.getContext('2d');
+
+            const styles = {
+                cinematic: {
+                    bg: ['#0f0c29', '#302b63', '#24243e'],
+                    accent: '#667eea',
+                    textColor: '#ffffff',
+                    particleCount: 20,
+                    particleSpeed: 0.015,
+                    vignetting: true,
+                    filmGrain: true,
+                    textGlow: true
+                },
+                animated: {
+                    bg: ['#ff6e7f', '#bfe9ff', '#a8edea'],
+                    accent: '#ff6e7f',
+                    textColor: '#1f2937',
+                    particleCount: 35,
+                    particleSpeed: 0.025,
+                    bouncingShapes: true,
+                    rainbowText: true
+                },
+                realistic: {
+                    bg: ['#4b79a1', '#283e51', '#6dd5ed'],
+                    accent: '#4b79a1',
+                    textColor: '#ffffff',
+                    particleCount: 15,
+                    particleSpeed: 0.01,
+                    skyGradient: true,
+                    lensFlare: true,
+                    softShadows: true
+                },
+                cartoon: {
+                    bg: ['#f7971e', '#ffd200', '#ff7e5f'],
+                    accent: '#f7971e',
+                    textColor: '#1f2937',
+                    particleCount: 25,
+                    particleSpeed: 0.02,
+                    comicBubbles: true,
+                    boldOutlines: true,
+                    popColors: true
+                }
+            };
+            const style = styles[selectedStyle];
+
+            let time = 0;
+            const startTime = Date.now();
+            const totalMs = durationSeconds * 1000;
+
+            const particles = [];
+            for (let i = 0; i < style.particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 10 + 3,
+                    speedX: (Math.random() - 0.5) * 2,
+                    speedY: (Math.random() - 0.5) * 2,
+                    color: style.accent,
+                    alpha: Math.random() * 0.5 + 0.2
+                });
+            }
+
+            const shapes = [];
+            if (style.bouncingShapes) {
+                for (let i = 0; i < 8; i++) {
+                    shapes.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        size: Math.random() * 60 + 30,
+                        speedX: (Math.random() - 0.5) * 4,
+                        speedY: (Math.random() - 0.5) * 4,
+                        type: ['circle', 'square', 'triangle'][Math.floor(Math.random() * 3)],
+                        color: `hsl(${Math.random() * 360}, 80%, 60%)`
+                    });
+                }
+            }
+
+            const bubbles = [];
+            if (style.comicBubbles) {
+                for (let i = 0; i < 5; i++) {
+                    bubbles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        size: Math.random() * 40 + 20,
+                        text: ['!', '?', 'WOW', 'POW', 'BOOM'][Math.floor(Math.random() * 5)],
+                        speed: Math.random() * 2 + 1
+                    });
+                }
+            }
+
+            videoChunks = [];
+            const stream = canvas.captureStream(fps);
+            mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+
+            mediaRecorder.ondataavailable = e => { if (e.data.size > 0) videoChunks.push(e.data); };
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(videoChunks, { type: 'video/webm' });
+                videoUrl = URL.createObjectURL(blob);
+
+                previewArea.innerHTML = '';
+                const video = document.createElement('video');
+                video.src = videoUrl;
+                video.controls = true;
+                video.className = 'preview-video';
+                previewArea.appendChild(video);
+
+                downloadBtn.style.display = 'block';
+                downloadBtn.onclick = () => {
+                    const a = document.createElement('a');
+                    a.href = videoUrl;
+                    a.download = text.replace(/\s+/g, '_').substring(0, 50) + '_MrHassanAi.webm';
+                    a.click();
+                };
+
+                btn.disabled = false;
+                btn.textContent = '🎬 Samey Video';
+            };
+
+            mediaRecorder.start();
+
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / totalMs, 1);
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                drawBackground(ctx, canvas, style, time, progress);
+
+                if (style.bouncingShapes) drawBouncingShapes(ctx, shapes, canvas);
+                if (style.comicBubbles) drawComicBubbles(ctx, bubbles, canvas, time);
+                if (style.lensFlare) drawLensFlare(ctx, canvas, time);
+
+                drawParticles(ctx, particles, canvas, style);
+
+                drawText(ctx, canvas, text, style, time);
+
+                if (style.filmGrain) drawFilmGrain(ctx, canvas);
+
+                if (style.vignetting) drawVignetting(ctx, canvas);
+
+                drawProgressBar(ctx, canvas, progress, style.accent);
+
+                time++;
+
+                if (elapsed < totalMs) {
+                    requestAnimationFrame(animate);
+                } else {
+                    mediaRecorder.stop();
+                }
+            }
+
+            btn.disabled = true;
+            btn.textContent = '🎬 Sameynta Video-ga...';
+            animate();
+        }
+
+        function drawBackground(ctx, canvas, style, time, progress) {
+            if (style.skyGradient) {
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, '#87CEEB');
+                grad.addColorStop(0.5, '#98D8E8');
+                grad.addColorStop(1, '#B0E0E6');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                for (let i = 0; i < 5; i++) {
+                    const x = ((time * 0.5 + i * 250) % (canvas.width + 200)) - 100;
+                    const y = 50 + i * 80;
+                    drawCloud(ctx, x, y, 60 + i * 10);
+                }
+            } else if (style.popColors) {
+                const hue = (time * 2) % 360;
+                const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                grad.addColorStop(0, `hsl(${hue}, 70%, 60%)`);
+                grad.addColorStop(0.5, `hsl(${(hue + 60) % 360}, 70%, 65%)`);
+                grad.addColorStop(1, `hsl(${(hue + 120) % 360}, 70%, 60%)`);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else {
+                const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                grad.addColorStop(0, style.bg[0]);
+                grad.addColorStop(0.3 + Math.sin(time * style.particleSpeed) * 0.2, style.bg[1]);
+                grad.addColorStop(1, style.bg[2]);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        function drawCloud(ctx, x, y, size) {
+            ctx.beginPath();
+            ctx.arc(x, y, size * 0.5, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.4, y - size * 0.1, size * 0.4, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.8, y, size * 0.5, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.4, y + size * 0.1, size * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawBouncingShapes(ctx, shapes, canvas) {
+            shapes.forEach(shape => {
+                ctx.fillStyle = shape.color;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.lineWidth = 3;
+
+                shape.x += shape.speedX;
+                shape.y += shape.speedY;
+
+                if (shape.x < 0 || shape.x > canvas.width) shape.speedX *= -1;
+                if (shape.y < 0 || shape.y > canvas.height) shape.speedY *= -1;
+
+                ctx.beginPath();
+                if (shape.type === 'circle') {
+                    ctx.arc(shape.x, shape.y, shape.size / 2, 0, Math.PI * 2);
+                } else if (shape.type === 'square') {
+                    ctx.rect(shape.x - shape.size / 2, shape.y - shape.size / 2, shape.size, shape.size);
+                } else if (shape.type === 'triangle') {
+                    ctx.moveTo(shape.x, shape.y - shape.size / 2);
+                    ctx.lineTo(shape.x - shape.size / 2, shape.y + shape.size / 2);
+                    ctx.lineTo(shape.x + shape.size / 2, shape.y + shape.size / 2);
+                    ctx.closePath();
+                }
+                ctx.fill();
+                ctx.stroke();
+            });
+        }
+
+        function drawComicBubbles(ctx, bubbles, canvas, time) {
+            bubbles.forEach(bubble => {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 4;
+                ctx.font = 'bold 24px Arial';
+                ctx.textAlign = 'center';
+
+                bubble.y -= bubble.speed;
+                if (bubble.y < -50) {
+                    bubble.y = canvas.height + 50;
+                    bubble.x = Math.random() * canvas.width;
+                }
+
+                ctx.beginPath();
+                ctx.arc(bubble.x, bubble.y, bubble.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#000000';
+                ctx.fillText(bubble.text, bubble.x, bubble.y + 8);
+            });
+        }
+
+        function drawLensFlare(ctx, canvas, time) {
+            const centerX = canvas.width * 0.7 + Math.sin(time * 0.02) * 100;
+            const centerY = canvas.height * 0.3 + Math.cos(time * 0.02) * 50;
+
+            const grad1 = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 150);
+            grad1.addColorStop(0, 'rgba(255, 255, 255, 0.6)');
+            grad1.addColorStop(0.5, 'rgba(255, 255, 200, 0.2)');
+            grad1.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = grad1;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < 5; i++) {
+                const x = canvas.width / 2 + (centerX - canvas.width / 2) * (i * 0.2);
+                const y = canvas.height / 2 + (centerY - canvas.height / 2) * (i * 0.2);
+                const size = 30 - i * 5;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.3 - i * 0.05})`;
+                ctx.fill();
+            }
+        }
+
+        function drawParticles(ctx, particles, canvas, style) {
+            particles.forEach(particle => {
+                particle.x += particle.speedX;
+                particle.y += particle.speedY;
+
+                if (particle.x < 0) particle.x = canvas.width;
+                if (particle.x > canvas.width) particle.x = 0;
+                if (particle.y < 0) particle.y = canvas.height;
+                if (particle.y > canvas.height) particle.y = 0;
+
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fillStyle = particle.color + Math.floor(particle.alpha * 255).toString(16).padStart(2, '0');
+                ctx.fill();
+            });
+        }
+
+        function drawText(ctx, canvas, text, style, time) {
+            const words = text.split(' ');
+            const lines = [];
+            let currentLine = '';
+            for (let word of words) {
+                const testLine = currentLine + (currentLine ? ' ' : '') + word;
+                ctx.font = 'bold 48px system-ui, sans-serif';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > canvas.width - 200) {
+                    lines.push(currentLine);
+                    currentLine = word;
+                } else {
+                    currentLine = testLine;
+                }
+            }
+            if (currentLine) lines.push(currentLine);
+
+            const totalTextHeight = lines.length * 70;
+            let y = (canvas.height - totalTextHeight) / 2 + Math.sin(time * 0.02) * 10;
+
+            lines.forEach((line, index) => {
+                if (style.softShadows) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                    ctx.font = 'bold 48px system-ui, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(line, canvas.width / 2 + 4, y + 4);
+                }
+
+                if (style.boldOutlines) {
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 6;
+                    ctx.font = 'bold 52px system-ui, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.strokeText(line, canvas.width / 2, y);
+                }
+
+                if (style.rainbowText) {
+                    const hue = (time * 3 + index * 30) % 360;
+                    ctx.fillStyle = `hsl(${hue}, 80%, 50%)`;
+                } else {
+                    ctx.fillStyle = style.textColor;
+                }
+
+                if (style.textGlow) {
+                    ctx.shadowColor = style.accent;
+                    ctx.shadowBlur = 20;
+                }
+
+                ctx.font = 'bold 48px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(line, canvas.width / 2, y);
+
+                ctx.shadowBlur = 0;
+
+                y += 70;
+            });
+        }
+
+        function drawFilmGrain(ctx, canvas) {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            for (let i = 0; i < data.length; i += 4) {
+                const noise = (Math.random() - 0.5) * 30;
+                data[i] += noise;
+                data[i + 1] += noise;
+                data[i + 2] += noise;
+            }
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        function drawVignetting(ctx, canvas) {
+            const grad = ctx.createRadialGradient(
+                canvas.width / 2, canvas.height / 2, canvas.height / 3,
+                canvas.width / 2, canvas.height / 2, canvas.width
+            );
+            grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0.5)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawProgressBar(ctx, canvas, progress, accentColor) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.fillRect(100, canvas.height - 60, canvas.width - 200, 12);
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(100, canvas.height - 60, (canvas.width - 200) * progress, 12);
+        }
+    </script>
+</body>
+</html>
